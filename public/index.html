@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="/lab.css">
 <link rel="stylesheet" href="/studio.css">
 <link rel="stylesheet" href="/team.css">
+<link rel="stylesheet" href="/control.css">
 </head><body>
 <a class="skip" href="#main">Saltar al contenido</a>
 <header><a href="/" aria-label="FTC Team · Inicio"><img alt=""><span class="identityText"><span id="brandName">FTC TEAM</span><span id="brandNumber">FTC &nbsp; #00000</span></span></a>
@@ -21,7 +22,8 @@
 <div class="intro"><b class="eyebrow">BIOBUZZ &nbsp; / &nbsp; TEMPORADA 2026–27</b>
 <h1>Telemetry <em>Lab</em></h1>
 <p>Explora las prácticas de <span id="brandIntro">FTC Team</span>. Compara señales, sigue el recorrido en cancha y revisa cada incidente.</p>
-<div id="drop"><a class="primary" id="example" hidden>Abrir sesión de ejemplo ↗</a><label>＋ Analizar mi CSV<input type="file" accept=".csv" id="file"></label><small>Arrastra un CSV de hasta 32 MB. El análisis local es privado.</small></div></div>
+<div id="drop"><a class="primary" id="example" hidden>Abrir sesión de ejemplo ↗</a><label>＋ Analizar mi CSV<input type="file" accept=".csv" id="file"></label><small>Arrastra un CSV de hasta 32 MB. El análisis local es privado.</small></div>
+<div class="tools" id="quickViews" hidden><span>Sesión destacada</span><a id="quickCharts">Solo gráficas ↗</a><a id="quickControl">PID / FF ↗</a></div></div>
 <figure id="preview" hidden><a id="previewLink"><svg viewBox="0 0 144 144" role="img" aria-label="Recorrido de la práctica destacada"><path id="routeArt" fill="none" stroke="currentColor" stroke-width=".66" opacity=".85" stroke-linejoin="round" stroke-linecap="round"/><circle id="endPoint" r="3" fill="currentColor" stroke="#171a20" stroke-width="1"/></svg></a>
 <figcaption id="exampleCaption"></figcaption></figure>
 </div>
@@ -132,7 +134,7 @@
 <button id="runCompare" disabled>Ver comparación</button>
 <p id="compareStatus" role="status"></p>
 <div id="comparison" hidden>
-<h2>Comparación</h2>
+<div class="bar"><h2>Comparación</h2><button id="compareMap" hidden aria-controls="routes" aria-pressed="false">Solo gráficas</button></div>
 <p id="shared"></p>
 <div id="routeKeys" class="tools"></div>
 <div class="workspace">
@@ -162,14 +164,18 @@
 <h3>Avisos por sesión completa</h3><div id="findings"></div>
 </div></section>
 <div id="analysisView" hidden><div id="report" hidden>
-<div id="reportLinks" class="tools"><a href="#report">Resumen</a><a href="#scope">Replay y señales</a><a href="#timeline">Incidentes</a><a href="#inspect">Datos</a><a href="#guide-replay">Cómo analizar ↗</a></div>
+<div id="reportLinks" class="tools"><a href="#report">Resumen</a><a href="#scope">Replay y señales</a><a href="#charts">Solo gráficas</a><a href="#control">PID / FF</a><a href="#timeline">Incidentes</a><a href="#inspect">Datos</a><a href="#guide-replay">Cómo analizar ↗</a></div>
 <div class="bar"><div><b class="eyebrow" id="sessionTag"></b><h2 id="name"></h2></div>
 <div class="tools"><button id="copy">Copiar instante</button><button id="print">Imprimir / PDF</button><button id="download">Descargar CSV</button></div></div>
 <section class="bar" id="metrics"></section>
 <div id="baseline"></div>
 <details><summary>Cómo interpretar el resumen</summary><p>La cobertura mide tiempo entre filas consecutivas sin huecos mayores a tres veces la mediana del intervalo. La frecuencia usa el número de intervalos y la duración de los tramos. El voltaje medio se pondera por tiempo. <span id="referenceNote">La referencia histórica usa las medianas de <span id="referenceRuns">0</span> sesiones originales, sin ajustar por batería, configuración o duración. Un valor fuera del rango histórico no confirma una avería.</span></p></details>
 <section id="scope">
-<div class="bar"><h2>Replay y señales</h2><select id="group" aria-label="Ensayo o tramo"></select>
+<div class="bar" id="modeBar">
+<div class="viewSwitch" role="group" aria-label="Vista de análisis">
+<a href="#scope" id="fieldMode">Mapa y gráficas</a><a href="#charts" id="charts">Solo gráficas</a><a href="#control" id="controlMode">PID / FF</a>
+</div><button id="viewLink">Copiar instante</button></div>
+<div class="bar"><h2 id="scopeTitle">Replay y señales</h2><select id="group" aria-label="Ensayo o tramo"></select>
 <div class="tools"><button id="zoom">Acercar +</button><button id="out">Alejar −</button><button id="reset">Restablecer</button></div></div>
 <div id="stayPanel" hidden><div class="bar"><div><b id="zoneLabel"></b><output id="stayNote"></output></div>
 <div class="tools"><a href="#heatmap" id="stayMap">Volver al mapa</a><div class="visits" role="group" aria-label="Recorrer visitas"><button id="stayPrev" aria-label="Visita anterior">←</button><button id="stayView">Centrar visita</button><button id="stayNext" aria-label="Visita siguiente">→</button></div>
@@ -180,11 +186,11 @@
 <label>Hasta (s)<input type="number" step="any" required id="rangeTo"></label>
 <button type="submit">Aplicar rango</button><button type="button" id="undoZoom" disabled>Deshacer</button>
 </form></div><p role="status" class="stat" id="rangeError"></p>
-<div class="bar profileLine"><div class="tools" id="signalSystems"><label for="systemFilter">Señales</label><select id="systemFilter" aria-label="Subsistema del replay"></select></div><a id="profileTag" href="#robots"></a></div>
+<div id="plotTools"><div class="bar profileLine"><div class="tools" id="signalSystems"><label for="systemFilter">Señales</label><select id="systemFilter" aria-label="Subsistema del replay"></select></div><a id="profileTag" href="#robots"></a></div>
 <div class="tools" id="systemValues"></div>
-<div id="presetBar" class="tools" role="group" aria-label="Pares de señales"></div>
+<div id="presetBar" class="tools" role="group" aria-label="Pares de señales"></div></div>
 <div id="pinBar" class="tools"><button id="pin">Fijar referencia</button><button id="unpin" hidden>Quitar</button><output id="pinRead">Fija un instante y mueve el cursor para medir el cambio.</output></div>
-<div class="workspace"><div id="replay">
+<div id="replayWorkspace" class="workspace"><div id="replay">
 <div class="bar"><h3>BIOBUZZ · 2026–27</h3><button id="expand" aria-controls="field" aria-pressed="false">Ampliar campo</button><select aria-label="Vista de recorrido" id="layer"><option value="trace">Recorrido</option><option value="route">Ruta completa</option><option value="trail">Estela de 3 s</option><option value="heat">Permanencia</option></select></div>
 <canvas class="field" id="field" aria-label="Posición y orientación registradas"></canvas>
 <div id="scale" hidden><div class="bar"><b>Permanencia · celda de 3 in</b><output id="heatRead"></output></div>
@@ -194,6 +200,36 @@
 <div id="boundInfo" hidden><b id="boundRead"></b><small id="boundGeometry"></small>
 <div class="tools"><button id="boundJump"></button><a href="#guide-geometry">Interpretar límites ↗</a></div></div>
 </div><div id="plots"></div></div>
+<div id="control" hidden>
+<div class="bar controlIntro"><div><b class="eyebrow">Respuesta del controlador</b><h3>Seguimiento y esfuerzo</h3></div><a href="#guide-control" class="guideLink">Cómo leer PID y FF ↗</a></div>
+<div id="trackingInputs">
+<label>Objetivo<select id="pidGoal"></select></label>
+<label>Medición<select id="pidActual"></select></label>
+<label>Tolerancia ±<input id="pidBand" type="number" min="0" step="any" placeholder="Auto" aria-describedby="pidBandNote"></label>
+</div>
+<div class="bar"><small id="pidBandNote"></small><label id="pidActiveFilter" hidden><input id="pidActive" type="checkbox">Solo control activo</label></div>
+<details id="pidChannels"><summary>Configurar salida y aportes P, I, D y FF</summary>
+<div id="effortInputs"></div><small>Usa señales en la misma unidad de salida. Selecciona el aporte registrado de cada término, no su ganancia.</small></details>
+<p id="pidNotice" role="status"></p>
+<div id="pidResult">
+<div id="controlStats"></div>
+<div class="controlPlot">
+<div class="bar"><h3>Objetivo y medición</h3><div id="trackingValues" class="traceKey"></div></div>
+<div class="graph"><canvas id="trackingChart" aria-label="Objetivo y medición por tiempo, con banda de tolerancia"></canvas><i></i></div>
+</div>
+<div class="controlPlot">
+<div class="bar"><select id="pidTrace" aria-label="Gráfica de diagnóstico"><option value="error">Error de seguimiento</option><option value="output">Salida y feedforward</option><option value="terms">Aportes PID y FF</option><option value="trial">Probar ajustes</option></select><div id="effortValues" class="traceKey"></div></div>
+<div id="trial" hidden><p>Multiplica los aportes registrados y compara su suma en las mismas filas. Un factor de 1 conserva el aporte. Esta prueba no predice la respuesta física ni envía cambios al robot.</p>
+<div class="tools" id="pidWeights"><button id="pidReset">Restablecer factores</button></div></div>
+<div class="graph"><canvas id="effortChart" aria-label="Diagnóstico del controlador por tiempo"></canvas><i></i></div>
+</div>
+<div class="bar controlFoot"><small id="pidRead"></small><button id="pidWorst">Ir al mayor error ↗</button></div>
+<div id="stepPanel">
+<div class="bar"><h3>Respuesta a escalones</h3><select id="pidStep" aria-label="Cambio de objetivo"></select></div>
+<div class="tools"><output id="stepRead"></output><button id="includeIdle" hidden>Incluir espera</button><button id="stepGo">Ir al cambio</button><button id="stepZoom">Aislar escalón</button></div>
+</div>
+</div>
+</div>
 <div id="stateTrack" hidden>
 <div class="bar"><label for="discrete">Estados</label><select id="discrete" aria-label="Canal de estados"></select><output id="stateRead"></output>
 <div class="tools"><button id="statePrev" aria-label="Estado anterior">←</button><button id="stateNext" aria-label="Estado siguiente">→</button></div></div>
@@ -265,6 +301,21 @@
 <h3>Medir cambios</h3><p>Pulsa «Fijar referencia» y mueve el cursor. La línea turquesa y el contorno discontinuo marcan la referencia. Cada Δ resta el valor de referencia al actual. El rumbo usa la diferencia angular más corta. El recorrido suma las distancias entre centros válidos de muestras consecutivas. Se marca como parcial al encontrar huecos. El ruido de posición puede aumentar el resultado.</p>
 <h3>Explorar la cancha</h3><p>«Ruta completa» dibuja el intervalo visible y «Estela de 3 s» muestra el pasado inmediato. Toca un punto a menos de 6 pulgadas del trazo para buscar la muestra más cercana. Si hubo varias pasadas, usa las visitas del mapa para distinguirlas. La barra dorada marca el frente del robot.</p>
 <h3>Leer los estados</h3><p>La banda de estados muestra valores discretos del CSV. Cada cambio o interrupción inicia un tramo. Las flechas saltan al principio de los tramos adyacentes. El gris identifica un valor vacío. «Datos» permite buscar el texto original de cada columna.</p></details>
+<details id="guide-control"><summary>Gráficas y control PID / FF</summary>
+<h3>Trabajar sin mapa</h3>
+<p>Abre una sesión y elige «Solo gráficas» para ampliar ambas señales al ancho de la pantalla. Arrastra sobre una curva para acotar el intervalo y usa «Deshacer» para volver. «Mapa y gráficas» recupera la cancha si hay posición. En Comparar, el botón «Solo gráficas» también oculta las trayectorias.</p>
+<h3>Medir el seguimiento</h3>
+<p>En «PID / FF» selecciona objetivo y medición con la misma unidad y referencia. En los registros que incluyen <code>effective_target_ticks_s</code> y <code>control_ticks_s</code> se usan esos canales por defecto. Para otros registros comprueba la selección. El error es objetivo menos medición. En un ángulo que pasa de 359° a 0° debes usar canales continuos antes de calcular la diferencia.</p>
+<p>Cuando el registro incluye <code>standby</code>, «Solo control activo» conserva las filas con <code>standby=false</code> y, si se registra, <code>valid=true</code>. También acepta 0 y 1. La vista deja huecos durante la espera y mantiene el reloj original. Se activa inicialmente para el par de control efectivo si hay filas activas. Desmárcalo para analizar el ciclo completo.</p>
+<p>El panel usa pares numéricos válidos del intervalo. Cada muestra pesa igual. El sesgo es la media con signo, el error absoluto medio mide el tamaño de los desvíos y la raíz del error cuadrático medio (RMSE) da más peso a los grandes. La banda dorada usa una tolerancia absoluta. Vacía el campo para usar el 5 % del mayor objetivo en valor absoluto del intervalo. Fija el mismo valor manualmente al comparar dos rangos.</p>
+<h3>Leer un escalón</h3>
+<p>Un cambio de objetivo mayor que la tolerancia se analiza si hay un nivel constante durante al menos 0,12 s antes y 0,25 s después, sin huecos ni mediciones ausentes. El sobrepaso es la mayor distancia más allá del nuevo objetivo en la dirección del cambio, dividida por el tamaño del cambio. La entrada estable exige que las últimas lecturas permanezcan en la banda al menos 0,20 s y hasta el fin del nivel visible. Una ventana corta puede dejar el resultado sin confirmar.</p>
+<p>Si «Solo control activo» oculta transiciones, puedes incluir la espera para revisar esos cambios. «Ir al cambio» mueve el cursor y «Aislar escalón» acota la gráfica. Una curva que cruza el objetivo puede indicar oscilación, ruido o una perturbación. Revisa varios cambios y los estados del robot antes de sacar conclusiones.</p>
+<h3>Separar la salida y los aportes</h3>
+<p>Asigna las salidas solicitada y aplicada, y los aportes proporcional, integral, derivativo y de anticipación (feedforward) en la misma unidad. Por ejemplo, usa <code>p_v</code> como aporte y evita poner <code>kP</code>, que representa una ganancia. No se inventan términos ausentes. La diferencia absoluta media entre salida aplicada y FF incluye cualquier limitación u otra corrección. Se cuentan las filas donde la magnitud aplicada es menor que la solicitada por más del 0,5 % de la solicitada o una millonésima, el umbral que sea mayor. Esto no demuestra saturación.</p>
+<h3>Probar ajustes sobre el registro</h3>
+<p>Elige «Probar ajustes» en la segunda gráfica. Un factor de 0 excluye ese aporte y uno de 1 lo conserva. Los factores solo ponderan los términos asignados de cada fila. Si falta alguno, la suma queda vacía. La curva resultante no modela la dinámica, límites, filtros ni acumulación del controlador, y no predice cómo se habría movido el robot. La app no modifica el hardware. «Copiar instante» conserva los canales, factores y tolerancia en un enlace de sesión pública. WPILOG exporta las señales asignadas originales de todo el intervalo, incluidas las filas en espera. Los factores de prueba no modifican el archivo.</p>
+<p>Consulta los conceptos de <a href="https://docs.wpilib.org/en/stable/docs/software/advanced-controls/introduction/introduction-to-pid.html">PID</a> y <a href="https://docs.wpilib.org/en/stable/docs/software/advanced-controls/introduction/introduction-to-feedforward.html">feedforward en WPILib</a> y las <a href="https://www.mathworks.com/help/control/ref/dynamicsystem.stepinfo.html">medidas de respuesta al escalón</a>. Los umbrales anteriores son propios de este analizador.</p></details>
 <details id="guide-map"><summary>Mapa de calor y visitas</summary>
 <h3>Elegir registros</h3><p>El <a href="#heatmap">mapa general</a> comienza con todo el archivo. Se asigna cada intervalo válido a la posición inicial del centro del chasis. La cancha usa pulgadas, con el origen abajo a la izquierda. Se omiten huecos y pares con posiciones fuera del campo. Las alianzas conservan su orientación.</p>
 <h3>Comparar medidas</h3><ul><li><b>Tiempo acumulado</b> suma segundos en cada zona.</li><li><b>Presencia por CSV</b> cuenta cada archivo una sola vez por zona.</li><li><b>% por práctica</b> da el mismo peso a cada archivo con tiempo válido y cuenta las zonas sin visitas como cero.</li><li><b>Diferencia A/B</b> calcula el porcentaje en B menos el de A. Del 3 % al 8 % hay +5 puntos porcentuales. El azul favorece A y el dorado B. La escala cambia con el par.</li></ul>
