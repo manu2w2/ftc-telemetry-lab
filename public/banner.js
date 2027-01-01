@@ -25,11 +25,11 @@ export function featured(ids,metrics){
 export function banner(ids,metrics){
   const $=id=>document.getElementById(id)
   const id=featured(ids,metrics)
+  for(const key of ['preview','example','quickViews','guideExample'])$(key).hidden=!id
   if(!id)return
   const name=id.slice(51,-3),m=metrics[id]
   const path=$('routeArt')
   path.setAttribute('d',m.path)
-  $('preview').hidden=false
   const end=path.getPointAtLength(path.getTotalLength())
   $('endPoint').setAttribute('cx',end.x)
   $('endPoint').setAttribute('cy',end.y)
@@ -37,13 +37,10 @@ export function banner(ids,metrics){
   const side=name.startsWith('teleop-red-')?'Roja':name.startsWith('teleop-blue-')?'Azul':'CSV'
   $('exampleCaption').textContent=side+'  /  '+duration
   $('exampleCaption').style.borderColor=side==='Azul'?'#62bdff':side==='Roja'?'#ff6765':site.accent
-  $('example').hidden=false
   $('example').textContent='Abrir sesión de '+duration+' ↗'
   $('example').href=$('previewLink').href='?session='+encodeURIComponent(id)+'&view=route#scope'
-  $('quickViews').hidden=false
   $('quickCharts').href='?session='+encodeURIComponent(id)+'#charts'
   $('quickControl').href='?session='+encodeURIComponent(id)+'#control'
-  $('guideExample').hidden=false
   $('guideExample').href=$('example').href
   $('previewLink').setAttribute('aria-label','Ver recorrido de '+duration+' en Replay')
 }
