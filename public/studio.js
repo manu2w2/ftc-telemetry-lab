@@ -27,28 +27,26 @@ export function grouped(select,options,layout){
   }
   select.replaceChildren(...[...groups.values()].sort((a,b)=>a.label.localeCompare(b.label)))
 }
-export function presets(plots,render){
+export function presets(plots,selectPair,control){
   const bar=$('presetBar')
   bar.replaceChildren()
   const templates=[
-    ['Voltaje y ciclo','hub_v','loop_ms'],['Objetivo y control','effective_target_ticks_s','control_ticks_s'],['Salida y FF','applied_v','ff_v'],['Posición X/Y','pivot_x_in','pivot_y_in'],['Centro X/Y','center_x_in','center_y_in'],
+    ...(control.length?[['Objetivo y medición',...control]]:[]),
+    ['Voltaje y ciclo','hub_v','loop_ms'],['Salida y FF','applied_v','ff_v'],['Posición X/Y','pivot_x_in','pivot_y_in'],['Centro X/Y','center_x_in','center_y_in'],
     ['Velocidad X/Y','vx_ips','vy_ips'],['Rumbo y giro','heading_deg','turn_dps'],
     ['Tiempos de lectura','pinpoint_ms','drive_ms']
   ]
   const options=Array.from(plots[0].select.options)
-  const available=templates.filter(row=>plots.length===2&&row.slice(1).every(name=>options.some(o=>o.text===name)))
+  const available=templates.filter(row=>plots.length===2&&row.slice(1).every(name=>options.some(o=>(o.title||o.text)===name)))
   bar.hidden=!available.length
   for(const [title,...names] of available){
     const button=document.createElement('button')
     button.textContent=title
-    button.onclick=()=>{
-      plots.forEach(({select},k)=>select.value=options.find(o=>o.text===names[k]).value)
-      render()
-    }
+    button.onclick=()=>selectPair(names)
     bar.append(button)
   }
   return ()=>available.forEach((row,i)=>{
-    const match=plots.every(({select},k)=>select.selectedOptions[0].text===row[k+1])
+    const match=plots.every(({select},k)=>(select.selectedOptions[0].title||select.selectedOptions[0].text)===row[k+1])
     bar.children[i].setAttribute('aria-pressed',String(match))
   })
 }
